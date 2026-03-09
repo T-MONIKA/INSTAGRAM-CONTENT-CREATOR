@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ContentAI – AI Instagram Content Creator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #fdf6f9;
+      --bg-secondary: #fff0f5;
+      --bg-card: #ffffff;
+      --border: rgba(236, 160, 185, 0.3);
+      --border-soft: rgba(200, 170, 220, 0.2);
+      --text-primary: #2d1b2e;
+      --text-muted: #9c7a8a;
+      --text-light: #c4a0b2;
+      --rose: #e8547a;
+      --rose-light: #f0829e;
+      --rose-pale: #fce8ef;
+      --lavender: #c084fc;
+      --lavender-pale: #f3e8ff;
+      --mint: #6ee7b7;
+      --mint-pale: #ecfdf5;
+      --peach: #fdba74;
+      --gradient-main: linear-gradient(135deg, #e8547a, #c084fc);
+      --gradient-soft: linear-gradient(135deg, #fce8ef, #f3e8ff);
+      --gradient-hero: linear-gradient(160deg, #fdf2f8 0%, #fce8ef 40%, #f3e8ff 100%);
+      --shadow-sm: 0 2px 12px rgba(232, 84, 122, 0.1);
+      --shadow-md: 0 8px 32px rgba(192, 132, 252, 0.15);
+      --shadow-lg: 0 20px 60px rgba(232, 84, 122, 0.15);
+      --radius: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ─── Floating blobs background ─── */
+    .blob-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.35;
+      animation: blobFloat 12s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 500px; height: 500px; background: #f9a8d4; top: -10%; left: -10%; animation-delay: 0s; }
+    .blob-2 { width: 400px; height: 400px; background: #d8b4fe; top: 20%; right: -8%; animation-delay: -3s; }
+    .blob-3 { width: 300px; height: 300px; background: #6ee7b7; bottom: 10%; left: 15%; animation-delay: -6s; }
+    .blob-4 { width: 350px; height: 350px; background: #fda4af; bottom: -5%; right: 20%; animation-delay: -9s; }
+    @keyframes blobFloat {
+      0%   { transform: translate(0,0) scale(1); }
+      50%  { transform: translate(30px, -40px) scale(1.05); }
+      100% { transform: translate(-20px, 20px) scale(0.96); }
+    }
+
+    /* ─── NAVBAR ─── */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      padding: 1rem 2rem;
+      background: rgba(253, 246, 249, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: slideDown 0.6s ease both;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .logo {
+      font-family: 'Fraunces', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: var(--gradient-main);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      box-shadow: 0 4px 12px rgba(232,84,122,0.3);
+    }
+    .logo span { background: var(--gradient-main); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .nav-links { display: flex; align-items: center; gap: 2rem; }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color var(--transition);
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0; right: 0;
+      height: 2px;
+      background: var(--gradient-main);
+      border-radius: 2px;
+      transform: scaleX(0);
+      transition: transform var(--transition);
+    }
+    .nav-links a:hover { color: var(--rose); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .btn-nav {
+      padding: 0.55rem 1.2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: var(--gradient-main);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 16px rgba(232,84,122,0.3);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .btn-nav:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,84,122,0.4); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 1.5rem 5rem;
+      position: relative;
+      background: var(--gradient-hero);
+      overflow: hidden;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      background: var(--rose-pale);
+      border: 1px solid rgba(232,84,122,0.2);
+      border-radius: 50px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--rose);
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.7s ease 0.1s both;
+    }
+    .hero-badge .dot {
+      width: 7px; height: 7px;
+      background: var(--rose);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.7); }
+    }
+    .hero h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.8rem, 6vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.25rem;
+      animation: fadeUp 0.7s ease 0.2s both;
+    }
+    .hero h1 .highlight {
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-style: italic;
+    }
+    .hero .tagline {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 540px;
+      margin: 0 auto 2.5rem;
+      animation: fadeUp 0.7s ease 0.3s both;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.7s ease 0.4s both;
+    }
+    .btn-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.9rem 2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      background: var(--gradient-main);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 8px 28px rgba(232,84,122,0.35);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .btn-hero:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(232,84,122,0.45); }
+    .btn-hero-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.9rem 2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      background: white;
+      color: var(--rose);
+      border: 2px solid rgba(232,84,122,0.25);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all var(--transition);
+    }
+    .btn-hero-outline:hover { border-color: var(--rose); background: var(--rose-pale); }
+
+    /* Floating cards in hero */
+    .hero-floaters {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .floater {
+      position: absolute;
+      background: white;
+      border-radius: 16px;
+      padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      box-shadow: 0 8px 24px rgba(192,132,252,0.15);
+      border: 1px solid var(--border);
+      animation: floatAnim 6s ease-in-out infinite alternate;
+    }
+    .floater-1 { top: 22%; left: 6%; animation-delay: 0s; }
+    .floater-2 { top: 35%; right: 5%; animation-delay: -2s; }
+    .floater-3 { bottom: 22%; left: 8%; animation-delay: -4s; }
+    @keyframes floatAnim {
+      0%   { transform: translateY(0px) rotate(-1deg); }
+      100% { transform: translateY(-18px) rotate(1deg); }
+    }
+    .floater-emoji { font-size: 1.2rem; margin-bottom: 0.2rem; }
+    .floater-text { color: var(--text-muted); font-weight: 400; font-size: 0.78rem; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── SECTION COMMON ─── */
+    .section-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 5rem 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    .section-tag {
+      display: inline-block;
+      padding: 0.3rem 0.9rem;
+      background: var(--rose-pale);
+      color: var(--rose);
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+    .section-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 500px;
+      margin: 0 auto 3rem;
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .how-bg {
+      background: linear-gradient(180deg, var(--bg-primary) 0%, #fef3f8 50%, var(--bg-primary) 100%);
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .step-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      animation: fadeUp 0.6s ease both;
+    }
+    .step-card:nth-child(1) { animation-delay: 0.1s; }
+    .step-card:nth-child(2) { animation-delay: 0.2s; }
+    .step-card:nth-child(3) { animation-delay: 0.3s; }
+    .step-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--gradient-main);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .step-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); border-color: rgba(232,84,122,0.25); }
+    .step-card:hover::before { transform: scaleX(1); }
+    .step-num {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      background: var(--gradient-main);
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 6px 16px rgba(232,84,122,0.3);
+    }
+    .step-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .step-card p { color: var(--text-muted); font-size: 0.93rem; line-height: 1.6; }
+
+    /* ─── FEATURES ─── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+    .feature-card {
+      background: white;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      transition: transform var(--transition), box-shadow var(--transition);
+      animation: fadeUp 0.6s ease both;
+    }
+    .feature-card:nth-child(1) { animation-delay: 0.1s; }
+    .feature-card:nth-child(2) { animation-delay: 0.15s; }
+    .feature-card:nth-child(3) { animation-delay: 0.2s; }
+    .feature-card:nth-child(4) { animation-delay: 0.25s; }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-sm); }
+    .feature-icon {
+      width: 52px; height: 52px;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 1.1rem;
+    }
+    .feature-icon.pink   { background: var(--rose-pale); }
+    .feature-icon.purple { background: var(--lavender-pale); }
+    .feature-icon.mint   { background: var(--mint-pale); }
+    .feature-icon.peach  { background: #fff7ed; }
+    .feature-card h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .feature-card p  { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+
+    /* ─── CHAT SECTION ─── */
+    .chat-section-bg {
+      background: linear-gradient(180deg, var(--bg-primary) 0%, #fdf0f7 100%);
+      padding: 5rem 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    .chat-wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(232,84,122,0.12), 0 8px 24px rgba(192,132,252,0.1);
+      animation: fadeUp 0.7s ease 0.2s both;
+    }
+
+    /* Chat header */
+    .chat-header {
+      padding: 1.1rem 1.5rem;
+      background: linear-gradient(135deg, #fff0f5, #f3e8ff);
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .chat-avatar {
+      width: 38px; height: 38px;
+      background: var(--gradient-main);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(232,84,122,0.25);
+    }
+    .chat-header-title { font-weight: 700; font-size: 1rem; color: var(--text-primary); }
+    .chat-header-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .online-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      background: #22c55e;
+      border-radius: 50%;
+      margin-right: 4px;
+      animation: pulse 1.8s infinite;
+    }
+    .btn-new {
+      padding: 0.45rem 1rem;
+      border-radius: 50px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: white;
+      color: var(--rose);
+      border: 1.5px solid rgba(232,84,122,0.3);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .btn-new:hover { background: var(--rose-pale); border-color: var(--rose); }
+
+    /* Chat messages */
+    .chat-messages {
+      min-height: 340px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      background: #fdfafc;
+    }
+    .chat-messages::-webkit-scrollbar { width: 6px; }
+    .chat-messages::-webkit-scrollbar-track { background: transparent; }
+    .chat-messages::-webkit-scrollbar-thumb { background: rgba(232,84,122,0.2); border-radius: 10px; }
+
+    /* Welcome state */
+    .chat-welcome {
+      margin: auto;
+      text-align: center;
+      padding: 2rem;
+    }
+    .welcome-icon {
+      width: 64px; height: 64px;
+      background: var(--gradient-soft);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 1rem;
+      box-shadow: 0 4px 16px rgba(192,132,252,0.15);
+    }
+    .chat-welcome strong { font-size: 1.1rem; color: var(--text-primary); display: block; margin-bottom: 0.4rem; }
+    .chat-welcome p { color: var(--text-muted); font-size: 0.9rem; max-width: 320px; margin: 0 auto 1.25rem; }
+    .welcome-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .chip {
+      padding: 0.35rem 0.85rem;
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .chip:hover { background: var(--rose-pale); border-color: rgba(232,84,122,0.35); color: var(--rose); }
+
+    /* Messages */
+    .msg {
+      max-width: 82%;
+      padding: 1rem 1.2rem;
+      border-radius: 20px;
+      word-break: break-word;
+      line-height: 1.55;
+      animation: msgIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      position: relative;
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg img {
+      max-width: 100%;
+      border-radius: 12px;
+      margin-top: 0.6rem;
+      display: block;
+    }
+
+    /* User message */
+    .msg.user {
+      align-self: flex-end;
+      background: var(--gradient-main);
+      color: white;
+      border-bottom-right-radius: 6px;
+      box-shadow: 0 4px 16px rgba(232,84,122,0.25);
+    }
+
+    /* Assistant message */
+    .msg.assistant {
+      align-self: flex-start;
+      background: white;
+      border: 1.5px solid var(--border);
+      border-bottom-left-radius: 6px;
+      box-shadow: 0 2px 12px rgba(192,132,252,0.08);
+    }
+    .msg.assistant.refined {
+      border-left: 3px solid var(--lavender);
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 50px;
+      margin-bottom: 0.6rem;
+    }
+    .msg.assistant .badge {
+      background: var(--rose-pale);
+      color: var(--rose);
+    }
+    .msg.assistant.refined .badge {
+      background: var(--lavender-pale);
+      color: var(--lavender);
+    }
+
+    /* Structured content cards */
+    .structured-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    .content-section {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      transition: background var(--transition);
+    }
+    .content-section:hover { background: var(--rose-pale); }
+    .content-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .content-label.hashtag-label { color: var(--lavender); }
+    .content-label.cta-label { color: #f97316; }
+    .content-body {
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+
+    /* Typing indicator */
+    .typing-indicator {
+      align-self: flex-start;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.85rem 1.1rem;
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      border-bottom-left-radius: 6px;
+      animation: msgIn 0.3s ease both;
+    }
+    .typing-dot {
+      width: 8px; height: 8px;
+      background: var(--rose-light);
+      border-radius: 50%;
+      animation: typingBounce 1.2s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; background: var(--lavender); }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; background: var(--mint); }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+      40% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* Chat input area */
+    .chat-input-area {
+      padding: 1.1rem 1.5rem 1.25rem;
+      border-top: 1.5px solid var(--border);
+      background: white;
+    }
+    .prompt-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .control-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .control-input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1.5px solid rgba(232,84,122,0.2);
+      border-radius: 12px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .control-input:focus {
+      border-color: var(--rose-light);
+      box-shadow: 0 0 0 3px rgba(232,84,122,0.08);
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-end;
+    }
+    .chat-input-row textarea {
+      flex: 1;
+      min-height: 50px;
+      max-height: 140px;
+      padding: 0.85rem 1.1rem;
+      border: 1.5px solid rgba(232,84,122,0.2);
+      border-radius: 16px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 0.93rem;
+      font-family: inherit;
+      resize: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+    .chat-input-row textarea::placeholder { color: var(--text-light); }
+    .chat-input-row textarea:focus {
+      border-color: var(--rose-light);
+      box-shadow: 0 0 0 4px rgba(232,84,122,0.08);
+    }
+    .chat-input-actions {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .chat-upload {
+      flex-shrink: 0;
+      width: 50px; height: 50px;
+      border-radius: 14px;
+      background: var(--rose-pale);
+      border: 1.5px solid rgba(232,84,122,0.2);
+      color: var(--rose);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .chat-upload:hover { background: rgba(232,84,122,0.15); border-color: var(--rose); transform: scale(1.05); }
+    .chat-upload input[type="file"] {
+      position: absolute; opacity: 0; inset: 0; cursor: pointer;
+    }
+    .chat-upload.has-image { background: var(--mint-pale); border-color: #22c55e; color: #16a34a; }
+    .chat-send {
+      flex-shrink: 0;
+      width: 50px; height: 50px;
+      border-radius: 14px;
+      font-size: 1.3rem;
+      background: var(--gradient-main);
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(232,84,122,0.3);
+      transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+    }
+    .chat-send:hover { transform: scale(1.08); box-shadow: 0 8px 24px rgba(232,84,122,0.4); }
+    .chat-send:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .chat-hint {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      margin-top: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .chat-error {
+      margin-top: 0.6rem;
+      padding: 0.55rem 0.9rem;
+      background: #fff5f5;
+      color: #e53e3e;
+      border: 1px solid #fed7d7;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 2.5rem 1.5rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      background: white;
+      position: relative;
+      z-index: 1;
+    }
+    footer p { color: var(--text-muted); font-size: 0.88rem; }
+    footer a { color: var(--rose); text-decoration: none; font-weight: 500; }
+
+    /* ─── SCROLL ANIMATIONS ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero { padding-top: 6rem; }
+      .floater { display: none; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .msg { max-width: 95%; }
+      .prompt-controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background blobs -->
+  <div class="blob-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="#" class="logo">
+      <div class="logo-icon">✨</div>
+      Content<span>AI</span>
+    </a>
+    <div class="nav-links">
+      <a href="#how-it-works">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#create">Create</a>
+      <a href="#create" class="btn-nav">Try free →</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-floaters" aria-hidden="true">
+      <div class="floater floater-1">
+        <div class="floater-emoji">☕</div>
+        <div>Morning vibes caption</div>
+        <div class="floater-text">Generated in 2s</div>
+      </div>
+      <div class="floater floater-2">
+        <div class="floater-emoji">✈️</div>
+        <div>Travel post ready</div>
+        <div class="floater-text">5 hashtags included</div>
+      </div>
+      <div class="floater floater-3">
+        <div class="floater-emoji">💅</div>
+        <div>Fashion caption</div>
+        <div class="floater-text">Refined in 1 message</div>
+      </div>
+    </div>
+    <div class="hero-badge"><span class="dot"></span> AI-Powered Content Generator</div>
+    <h1>Instagram content that <span class="highlight">converts,</span><br>in seconds</h1>
+    <p class="tagline">AI-powered captions, hashtags & CTAs. Describe your post — refine with one line. No forms, no fluff, just magic.</p>
+    <div class="hero-ctas">
+      <a href="#create" class="btn-hero">Start creating ✨</a>
+      <a href="#how-it-works" class="btn-hero-outline">See how it works</a>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <div class="how-bg">
+    <div class="section-wrap" id="how-it-works">
+      <div style="text-align:center">
+        <span class="section-tag reveal">How it works</span>
+        <h2 class="section-title reveal">Three steps to ready-to-post content</h2>
+        <p class="section-subtitle reveal">No complicated forms. Just one conversation.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card reveal">
+          <div class="step-num">1</div>
+          <h3>Describe your post</h3>
+          <p>Tell the AI your niche, post type, and tone in one message. No dropdowns required — just type naturally.</p>
+        </div>
+        <div class="step-card reveal">
+          <div class="step-num">2</div>
+          <h3>Get instant content</h3>
+          <p>Receive a beautifully structured caption, 5 hashtags, and a CTA tailored to your request.</p>
+        </div>
+        <div class="step-card reveal">
+          <div class="step-num">3</div>
+          <h3>Refine in one line</h3>
+          <p>Say "make it shorter" or "add emojis" — the AI edits your existing content, not from scratch.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="section-wrap" id="features">
+    <div style="text-align:center">
+      <span class="section-tag reveal">Features</span>
+      <h2 class="section-title reveal">Built for creators</h2>
+      <p class="section-subtitle reveal">Prompt engineering under the hood for consistent, on-brand output.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon pink">✨</div>
+        <h3>Smart generation</h3>
+        <p>Structured prompts turn your idea into caption, hashtags, and CTA in one go.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon purple">✏️</div>
+        <h3>Edit, don't regenerate</h3>
+        <p>Follow-up instructions refine the last output so the AI edits, not rewrites.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon mint">📸</div>
+        <h3>Image-aware content</h3>
+        <p>Upload a photo and the AI analyzes it to create perfectly matched Instagram captions.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon peach">🔒</div>
+        <h3>Session-based</h3>
+        <p>Your current draft lives in the backend until you start a new chat — privacy first.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat-section-bg" id="create">
+    <div class="section-wrap" style="padding-top:0; padding-bottom:0;">
+      <div style="text-align:center; margin-bottom:2.5rem;">
+        <span class="section-tag reveal">Create</span>
+        <h2 class="section-title reveal">Start creating content</h2>
+        <p class="section-subtitle reveal">First message generates. Every next message refines. That's it.</p>
+      </div>
+      <div class="chat-wrapper">
+        <!-- Chat Header -->
+        <div class="chat-header">
+          <div class="chat-header-left">
+            <div class="chat-avatar">✨</div>
+            <div>
+              <div class="chat-header-title">ContentAI</div>
+              <div class="chat-header-sub"><span class="online-dot"></span>Ready to create</div>
+            </div>
+          </div>
+          <button type="button" class="btn-new" id="btnNew">+ New chat</button>
+        </div>
+
+        <!-- Messages -->
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-welcome" id="chatWelcome">
+            <div class="welcome-icon">✨</div>
+            <strong>Hey! Ready to create magic?</strong>
+            <p>Describe your Instagram post idea and I'll generate a caption, hashtags, and CTA instantly.</p>
+            <div class="welcome-chips">
+              <span class="chip" onclick="fillChip(this)">☕ Morning coffee vibes</span>
+              <span class="chip" onclick="fillChip(this)">✈️ Travel photo caption</span>
+              <span class="chip" onclick="fillChip(this)">💪 Gym motivation post</span>
+              <span class="chip" onclick="fillChip(this)">🌿 Sustainable fashion</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="chat-input-area">
+          <div class="prompt-controls">
+            <div class="control-group">
+              <label class="control-label" for="personaSelect">Tone / Persona</label>
+              <select id="personaSelect" class="control-input">
+                <option value="default">Balanced Creator</option>
+                <option value="luxury_brand">Luxury Brand</option>
+                <option value="funny_sarcastic">Funny &amp; Sarcastic</option>
+                <option value="motivational_coach">Motivational Coach</option>
+                <option value="minimalist_aesthetic">Minimalist Aesthetic</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="audienceInput">Target Audience</label>
+              <input
+                id="audienceInput"
+                class="control-input"
+                type="text"
+                placeholder="e.g. Gen Z, Working Moms, Gym Beginners"
+                maxlength="80"
+              >
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <textarea id="inputMessage" placeholder="e.g. Fun caption for coffee lovers, young professionals…" rows="1"></textarea>
+            <div class="chat-input-actions">
+              <label class="chat-upload" id="uploadBtn" title="Upload image">
+                📷
+                <input type="file" id="imageInput" accept="image/*">
+              </label>
+              <button type="button" class="chat-send" id="btnSend" title="Send">➤</button>
+            </div>
+          </div>
+          <p class="chat-hint">💡 First message generates · Follow-ups refine · Upload an image for visual content</p>
+          <div id="errorEl" class="chat-error" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>ContentAI – AI-Based Instagram Content Creator · Made with 💖 · <a href="#">Prompt engineering project</a></p>
+  </footer>
+
+  <script>
+    // ─── DOM refs ───
+    const chatMessages  = document.getElementById('chatMessages');
+    const chatWelcome   = document.getElementById('chatWelcome');
+    const inputMessage  = document.getElementById('inputMessage');
+    const btnSend       = document.getElementById('btnSend');
+    const btnNew        = document.getElementById('btnNew');
+    const errorEl       = document.getElementById('errorEl');
+    const uploadBtn     = document.getElementById('uploadBtn');
+    const personaSelect = document.getElementById('personaSelect');
+    const audienceInput = document.getElementById('audienceInput');
+
+    let currentImageData     = null;
+    let hasContentInSession  = false;
+
+    // ─── Chip click ───
+    function fillChip(el) {
+      inputMessage.value = el.textContent.replace(/^[^\w]+/, '').trim();
+      inputMessage.focus();
+    }
+
+    // ─── Helpers ───
+    function showError(msg) {
+      errorEl.textContent = msg || '';
+      errorEl.style.display = msg ? 'block' : 'none';
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function parseStructuredContent(text) {
+      const sectionRe = /(?:^|\n)(Caption:|Hashtags:|Call To Action:)([\s\S]*?)(?=\n(?:Caption:|Hashtags:|Call To Action:)|$)/gi;
+      const labelIcons = { 'Caption': '✍️', 'Hashtags': '#️⃣', 'Call To Action': '🎯' };
+      const labelClasses = { 'Caption': '', 'Hashtags': 'hashtag-label', 'Call To Action': 'cta-label' };
+      let matches = [];
+      let m;
+      while ((m = sectionRe.exec(text)) !== null) {
+        matches.push({ label: m[1].replace(':', '').trim(), body: m[2].trim() });
+      }
+      if (!matches.length) return null;
+      let html = '<div class="structured-content">';
+      matches.forEach(({ label, body }) => {
+        const icon = labelIcons[label] || '✦';
+        const cls  = labelClasses[label] || '';
+        html += `<div class="content-section">`;
+        html += `<div class="content-label ${cls}">${icon} ${escapeHtml(label)}</div>`;
+        html += `<div class="content-body">${escapeHtml(body)}</div>`;
+        html += `</div>`;
+      });
+      html += '</div>';
+      return html;
+    }
+
+    function appendMessage(role, text, isRefinement, imageData) {
+      chatWelcome.style.display = 'none';
+      const div = document.createElement('div');
+      div.className = 'msg ' + role + (role === 'assistant' && isRefinement ? ' refined' : '');
+
+      let inner = '';
+      if (role === 'assistant') {
+        const label = isRefinement ? '✏️ Refined' : '✨ Generated';
+        inner += `<span class="badge">${label}</span><br>`;
+      }
+      if (role === 'user' && imageData) {
+        inner += `<img src="${imageData}" alt="Uploaded image"><br>`;
+      }
+
+      if (role === 'assistant' && text) {
+        const structured = parseStructuredContent(text);
+        inner += structured || escapeHtml(text);
+      } else if (text) {
+        inner += escapeHtml(text);
+      }
+
+      div.innerHTML = inner;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function appendTyping() {
+      const div = document.createElement('div');
+      div.className = 'typing-indicator';
+      div.id = 'typingIndicator';
+      div.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function removeTyping() {
+      const t = document.getElementById('typingIndicator');
+      if (t) t.remove();
+    }
+
+    // ─── Send ───
+    async function sendMessage() {
+      const message = inputMessage.value.trim();
+      if (!message && !currentImageData) {
+        showError('Please enter a message or upload an image.');
+        return;
+      }
+      inputMessage.value = '';
+      showError('');
+      appendMessage('user', message, false, currentImageData);
+
+      const imageDataToSend = currentImageData;
+      currentImageData = null;
+      uploadBtn.classList.remove('has-image');
+      uploadBtn.innerHTML = '📷<input type="file" id="imageInput" accept="image/*">';
+      document.getElementById('imageInput').addEventListener('change', handleImageSelect);
+
+      btnSend.disabled = true;
+      appendTyping();
+
+      try {
+        const payload = {
+          message,
+          persona: personaSelect.value,
+          audience: audienceInput.value.trim(),
+        };
+        if (imageDataToSend) {
+          payload.image = imageDataToSend.split(',')[1];
+        }
+        const res  = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        removeTyping();
+        if (!res.ok || !data.success) {
+          showError(data.error || 'Something went wrong.');
+          return;
+        }
+        hasContentInSession = true;
+        appendMessage('assistant', data.content, data.mode === 'refinement');
+      } catch (e) {
+        removeTyping();
+        showError('Network error: ' + e.message);
+      } finally {
+        btnSend.disabled = false;
+      }
+    }
+
+    // ─── Image handling ───
+    function handleImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) { showError('Image must be less than 10MB.'); return; }
+      if (!file.type.startsWith('image/')) { showError('Please select a valid image.'); return; }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        currentImageData = e.target.result;
+        uploadBtn.classList.add('has-image');
+        uploadBtn.innerHTML = '✓<input type="file" id="imageInput" accept="image/*">';
+        document.getElementById('imageInput').addEventListener('change', handleImageSelect);
+        showError('');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ─── Events ───
+    btnSend.addEventListener('click', sendMessage);
+    inputMessage.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+    document.getElementById('imageInput').addEventListener('change', handleImageSelect);
+    btnNew.addEventListener('click', async () => {
+      try { await fetch('/clear', { method: 'POST' }); } catch (_) {}
+      document.querySelectorAll('.chat-messages .msg').forEach(el => el.remove());
+      chatWelcome.style.display = 'block';
+      showError('');
+      hasContentInSession = false;
+      currentImageData = null;
+      uploadBtn.classList.remove('has-image');
+      uploadBtn.innerHTML = '📷<input type="file" id="imageInput" accept="image/*">';
+      document.getElementById('imageInput').addEventListener('change', handleImageSelect);
+    });
+
+    // ─── Scroll reveal ───
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ─── Textarea auto-resize ───
+    inputMessage.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 140) + 'px';
+    });
+  </script>
+</body>
+</html>
